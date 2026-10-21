@@ -8,25 +8,47 @@
 ALTER TABLE staging.shipments_clean
     ALTER COLUMN shipment_id SET NOT NULL;
 
-ALTER TABLE staging.shipments_clean
-    ADD CONSTRAINT shipments_clean_status_check
-    CHECK (
-        shipment_status IN (
-            'PLANNED',
-            'IN_TRANSIT',
-            'DELIVERED',
-            'CANCELLED'
-        )
-    );
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'shipments_clean_status_check'
+          AND conrelid = 'staging.shipments_clean'::regclass
+    ) THEN
+        ALTER TABLE staging.shipments_clean
+            ADD CONSTRAINT shipments_clean_status_check
+            CHECK (
+                shipment_status IN (
+                    'PLANNED',
+                    'IN_TRANSIT',
+                    'DELIVERED',
+                    'CANCELLED'
+                )
+            );
+    END IF;
+END
+$$;
 
-ALTER TABLE staging.shipments_clean
-    ADD CONSTRAINT shipments_clean_quality_status_check
-    CHECK (
-        quality_status IN (
-            'VALID',
-            'WARNING'
-        )
-    );
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'shipments_clean_quality_status_check'
+          AND conrelid = 'staging.shipments_clean'::regclass
+    ) THEN
+        ALTER TABLE staging.shipments_clean
+            ADD CONSTRAINT shipments_clean_quality_status_check
+            CHECK (
+                quality_status IN (
+                    'VALID',
+                    'WARNING'
+                )
+            );
+    END IF;
+END
+$$;
 
 CREATE INDEX IF NOT EXISTS idx_shipments_clean_shipment_date
     ON staging.shipments_clean (shipment_date);
@@ -49,12 +71,12 @@ CREATE INDEX IF NOT EXISTS idx_shipments_clean_origin
 CREATE INDEX IF NOT EXISTS idx_shipments_clean_destination
     ON staging.shipments_clean (destination_location_id);
 
--- Useful for common date + status analysis
 CREATE INDEX IF NOT EXISTS idx_shipments_clean_date_status
     ON staging.shipments_clean (
         shipment_date,
         shipment_status
     );
+
 
 -- ---------------------------------------------------------
 -- Transportation costs
@@ -63,24 +85,46 @@ CREATE INDEX IF NOT EXISTS idx_shipments_clean_date_status
 ALTER TABLE staging.transportation_costs_clean
     ALTER COLUMN transportation_cost_id SET NOT NULL;
 
-ALTER TABLE staging.transportation_costs_clean
-    ADD CONSTRAINT transportation_costs_quality_status_check
-    CHECK (
-        quality_status IN (
-            'VALID',
-            'WARNING'
-        )
-    );
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'transportation_costs_quality_status_check'
+          AND conrelid = 'staging.transportation_costs_clean'::regclass
+    ) THEN
+        ALTER TABLE staging.transportation_costs_clean
+            ADD CONSTRAINT transportation_costs_quality_status_check
+            CHECK (
+                quality_status IN (
+                    'VALID',
+                    'WARNING'
+                )
+            );
+    END IF;
+END
+$$;
 
-ALTER TABLE staging.transportation_costs_clean
-    ADD CONSTRAINT transportation_costs_transaction_type_check
-    CHECK (
-        transaction_type IN (
-            'CHARGE',
-            'CREDIT',
-            'REVERSAL'
-        )
-    );
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'transportation_costs_transaction_type_check'
+          AND conrelid = 'staging.transportation_costs_clean'::regclass
+    ) THEN
+        ALTER TABLE staging.transportation_costs_clean
+            ADD CONSTRAINT transportation_costs_transaction_type_check
+            CHECK (
+                transaction_type IN (
+                    'CHARGE',
+                    'CREDIT',
+                    'REVERSAL'
+                )
+            );
+    END IF;
+END
+$$;
 
 CREATE INDEX IF NOT EXISTS idx_transportation_costs_shipment
     ON staging.transportation_costs_clean (shipment_id);

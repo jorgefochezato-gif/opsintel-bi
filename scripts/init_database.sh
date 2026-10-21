@@ -18,32 +18,37 @@ echo "PostgreSQL is ready."
 
 echo "Creating schemas..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/001_create_schemas.sql
 
 echo "Creating raw tables..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/002_create_raw_tables.sql
 
 echo "Creating staging tables..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/003_create_staging_tables.sql
 
 echo "Applying staging constraints and indexes..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/004_add_staging_constraints_indexes.sql
+
+echo "Creating analytical dimension tables..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < database/schema/005_create_dimensions.sql
 
 echo "Creating reference tables..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/006_create_reference_tables.sql
 
 echo "Clearing raw tables..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   -c "
 TRUNCATE TABLE
     raw.transportation_costs,
@@ -57,65 +62,70 @@ TRUNCATE TABLE
 
 echo "Loading raw shipments..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   -c "\copy raw.shipments FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/raw/shipments.csv
 
 echo "Loading raw transportation costs..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   -c "\copy raw.transportation_costs FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/raw/transportation_costs.csv
 
 echo "Loading cleaned staging shipments..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < sql/staging/load_shipments_clean.sql
 
 echo "Loading cleaned staging transportation costs..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < sql/staging/load_transportation_costs_clean.sql
 
 echo "Loading reference regions..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   -c "\copy raw.reference_regions FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/generated/regions.csv
 
 echo "Loading reference locations..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   -c "\copy raw.reference_locations FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/generated/locations.csv
 
 echo "Loading reference customers..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   -c "\copy raw.reference_customers FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/generated/customers.csv
 
 echo "Loading reference carriers..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   -c "\copy raw.reference_carriers FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/generated/carriers.csv
 
 echo "Loading reference routes..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   -c "\copy raw.reference_routes FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/generated/routes.csv
 
 echo "Loading reference assets..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   -c "\copy raw.reference_assets FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/generated/assets.csv
 
+echo "Loading analytical dimensions..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < sql/transformations/load_dimensions.sql
+
 echo "Running raw validation summary..."
 docker compose exec -T postgres \
-  psql -U opsintel -d opsintel \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < sql/validation/raw_quality_summary.sql
 
 echo "Database initialization complete."
