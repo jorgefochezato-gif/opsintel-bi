@@ -12,14 +12,14 @@
 
 ## Source Mapping
 
-- [ ] Map staging shipment fields to analytical model.
-- [ ] Map transportation cost fields.
-- [ ] Map customer master data.
-- [ ] Map carrier master data.
-- [ ] Map region data.
-- [ ] Map location data.
-- [ ] Map route data.
-- [ ] Map asset data.
+- [x] Map staging shipment fields to analytical model.
+- [x] Map transportation cost fields.
+- [x] Map customer master data.
+- [x] Map carrier master data.
+- [x] Map region data.
+- [x] Map location data.
+- [x] Map route data.
+- [x] Map asset data.
 - [ ] Map asset movement data.
 - [ ] Map transportation budget data.
 - [ ] Map operational exception data.
