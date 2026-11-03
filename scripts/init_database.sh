@@ -41,6 +41,11 @@ docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/005_create_dimensions.sql
 
+echo "Creating shipment fact table..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < database/schema/007_create_fact_shipment.sql
+
 echo "Creating reference tables..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
@@ -122,6 +127,11 @@ echo "Loading analytical dimensions..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < sql/transformations/load_dimensions.sql
+
+echo "Loading shipment fact..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < sql/transformations/load_fact_shipment.sql
 
 echo "Running raw validation summary..."
 docker compose exec -T postgres \
