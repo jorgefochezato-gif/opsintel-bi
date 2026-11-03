@@ -26,16 +26,16 @@
 
 ## Dimensions
 
-- [ ] Create DimDate.
-- [ ] Create DimCustomer.
-- [ ] Create DimCarrier.
-- [ ] Create DimRegion.
-- [ ] Create DimLocation.
-- [ ] Create DimRoute.
-- [ ] Create DimAsset.
-- [ ] Add unknown dimension members.
-- [ ] Validate surrogate keys.
-- [ ] Validate business-key uniqueness.
+- [x] Create DimDate.
+- [x] Create DimCustomer.
+- [x] Create DimCarrier.
+- [x] Create DimRegion.
+- [x] Create DimLocation.
+- [x] Create DimRoute.
+- [x] Create DimAsset.
+- [x] Add unknown dimension members.
+- [x] Validate surrogate keys.
+- [x] Validate business-key uniqueness.
 
 ## Facts
 
@@ -49,18 +49,18 @@
 
 ## Validation
 
-- [ ] Validate dimension row counts.
+- [x] Validate dimension row counts.
 - [ ] Validate fact row counts.
-- [ ] Validate no duplicate dimension business keys.
-- [ ] Validate referential integrity.
-- [ ] Validate unknown-member usage.
-- [ ] Validate date-key coverage.
-- [ ] Add automated model tests.
+- [x] Validate no duplicate dimension business keys.
+- [x] Validate referential integrity.
+- [x] Validate unknown-member usage.
+- [x] Validate date-key coverage.
+- [x] Add automated model tests.
 
 ## Documentation
 
 - [ ] Add dimensional-model diagram.
-- [ ] Document source-to-target mappings.
+- [x] Document source-to-target mappings.
 - [ ] Document model assumptions.
 - [ ] Update README architecture/status.
 - [ ] Complete Phase 5 summary.

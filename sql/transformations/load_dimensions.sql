@@ -8,7 +8,11 @@
 -- Reset dimensions
 -- =========================================================
 
+-- Reset downstream fact data before rebuilding dimensions.
+-- FactShipment will be reloaded after all dimensions are rebuilt.
+
 TRUNCATE TABLE
+    analytics.fact_shipment,
     analytics.dim_asset,
     analytics.dim_route,
     analytics.dim_carrier,
