@@ -46,6 +46,11 @@ docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/007_create_fact_shipment.sql
 
+echo "Creating transportation cost fact table..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < database/schema/008_create_fact_transportation_cost.sql
+
 echo "Creating reference tables..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
@@ -132,6 +137,11 @@ echo "Loading shipment fact..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < sql/transformations/load_fact_shipment.sql
+
+echo "Loading transportation cost fact..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < sql/transformations/load_fact_transportation_cost.sql
 
 echo "Running raw validation summary..."
 docker compose exec -T postgres \
