@@ -56,6 +56,11 @@ docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/006_create_reference_tables.sql
 
+echo "Creating asset movement tables..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < database/schema/009_create_asset_movement_tables.sql
+
 echo "Clearing raw tables..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
@@ -63,6 +68,7 @@ docker compose exec -T postgres \
 TRUNCATE TABLE
     raw.transportation_costs,
     raw.shipments,
+    raw.asset_movements,
     raw.reference_regions,
     raw.reference_locations,
     raw.reference_customers,
@@ -128,6 +134,12 @@ docker compose exec -T postgres \
   -c "\copy raw.reference_assets FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/generated/assets.csv
 
+echo "Loading asset movements..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  -c "\copy raw.asset_movements FROM STDIN WITH (FORMAT csv, HEADER true)" \
+  < data/generated/asset_movements.csv
+
 echo "Loading analytical dimensions..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
@@ -142,6 +154,11 @@ echo "Loading transportation cost fact..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < sql/transformations/load_fact_transportation_cost.sql
+
+echo "Loading asset movement fact..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < sql/transformations/load_fact_asset_movement.sql
 
 echo "Running raw validation summary..."
 docker compose exec -T postgres \
