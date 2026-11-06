@@ -41,6 +41,11 @@ docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/005_create_dimensions.sql
 
+echo "Creating reference tables..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < database/schema/006_create_reference_tables.sql
+
 echo "Creating shipment fact table..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
@@ -51,15 +56,15 @@ docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/008_create_fact_transportation_cost.sql
 
-echo "Creating reference tables..."
-docker compose exec -T postgres \
-  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
-  < database/schema/006_create_reference_tables.sql
-
 echo "Creating asset movement tables..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/009_create_asset_movement_tables.sql
+
+echo "Creating transportation budget tables..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < database/schema/010_create_transportation_budget_tables.sql
 
 echo "Clearing raw tables..."
 docker compose exec -T postgres \
@@ -67,6 +72,7 @@ docker compose exec -T postgres \
   -c "
 TRUNCATE TABLE
     raw.transportation_costs,
+    raw.transportation_budgets,
     raw.shipments,
     raw.asset_movements,
     raw.reference_regions,
@@ -134,6 +140,12 @@ docker compose exec -T postgres \
   -c "\copy raw.reference_assets FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/generated/assets.csv
 
+echo "Loading transportation budgets..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  -c "\copy raw.transportation_budgets FROM STDIN WITH (FORMAT csv, HEADER true)" \
+  < data/generated/transportation_budgets.csv
+
 echo "Loading asset movements..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
@@ -144,6 +156,11 @@ echo "Loading analytical dimensions..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < sql/transformations/load_dimensions.sql
+
+echo "Loading transportation budget fact..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < sql/transformations/load_fact_transportation_budget.sql
 
 echo "Loading shipment fact..."
 docker compose exec -T postgres \
