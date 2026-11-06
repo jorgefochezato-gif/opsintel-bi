@@ -56,6 +56,11 @@ docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < database/schema/008_create_fact_transportation_cost.sql
 
+echo "Creating operational exception tables..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < database/schema/011_create_operational_exception_tables.sql
+
 echo "Creating asset movement tables..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
@@ -74,6 +79,7 @@ TRUNCATE TABLE
     raw.transportation_costs,
     raw.transportation_budgets,
     raw.shipments,
+    raw.operational_exceptions,
     raw.asset_movements,
     raw.reference_regions,
     raw.reference_locations,
@@ -152,6 +158,12 @@ docker compose exec -T postgres \
   -c "\copy raw.asset_movements FROM STDIN WITH (FORMAT csv, HEADER true)" \
   < data/generated/asset_movements.csv
 
+echo "Loading operational exceptions..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  -c "\copy raw.operational_exceptions FROM STDIN WITH (FORMAT csv, HEADER true)" \
+  < data/generated/operational_exceptions.csv
+
 echo "Loading analytical dimensions..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
@@ -176,6 +188,11 @@ echo "Loading asset movement fact..."
 docker compose exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
   < sql/transformations/load_fact_asset_movement.sql
+
+echo "Loading operational exception fact..."
+docker compose exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U opsintel -d opsintel \
+  < sql/transformations/load_fact_operational_exception.sql
 
 echo "Running raw validation summary..."
 docker compose exec -T postgres \

@@ -12,6 +12,7 @@
 -- FactShipment will be reloaded after all dimensions are rebuilt.
 
 TRUNCATE TABLE
+    analytics.fact_operational_exception,
     analytics.fact_transportation_budget,
     analytics.fact_asset_movement,
     analytics.fact_transportation_cost,
